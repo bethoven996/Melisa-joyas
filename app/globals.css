@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Paleta y tipografías del boceto. Cambiá acá y se actualiza todo el sitio. */
+@theme {
+  --color-fondo: #f6f2f0;
+  --color-fondo-2: #ede5e1;
+  --color-foto: #e7dcd6;
+  --color-linea: #e2d9d5;
+  --color-tinta: #1e1a1d;
+  --color-tinta-suave: #4f474c;
+  --color-gris: #6b5f64;
+  --color-dorado: #8c5a24; /* tono del logo, legible como texto */
+  --color-dorado-claro: #d9a866;
+  --color-rosa: #f3d3d1; /* barra superior */
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
+
+.etiqueta {
+  font-size: 0.8125rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.boton-lleno {
+  background: var(--color-tinta);
+  color: var(--color-fondo);
+}
+.boton-lleno:hover {
+  background: #3a3338;
+}
+.boton-borde {
+  border: 1px solid var(--color-tinta);
+  color: var(--color-tinta);
+}
+.boton-borde:hover {
+  background: var(--color-tinta);
+  color: var(--color-fondo);
+}
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-dorado);
+  outline-offset: 2px;
+}

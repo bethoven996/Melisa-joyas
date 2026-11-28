@@ -1,0 +1,178 @@
+[
+  {
+    "codigo": "AR 001",
+    "nombre": "Aros Tenzadas",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 002",
+    "nombre": "Aros Florcitas",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 003",
+    "nombre": "Aros Estrellas",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 004",
+    "nombre": "Aros Ondas",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 005",
+    "nombre": "Aros Hojas",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 2
+  },
+  {
+    "codigo": "AR 006",
+    "nombre": "Aros Rombo Texturado",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 3
+  },
+  {
+    "codigo": "AR 007",
+    "nombre": "Aros Panal",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 008",
+    "nombre": "Aros Corazon",
+    "categoria": "aros",
+    "tipo": "Argollitas",
+    "precio": 7400,
+    "stock": 1
+  },
+  {
+    "codigo": "AR 009",
+    "nombre": "Aros Mariposa",
+    "categoria": "aros",
+    "tipo": "Broche Mariposa",
+    "precio": 11200,
+    "stock": 0
+  },
+  {
+    "codigo": "AR 010",
+    "nombre": "Aros Perla Plata",
+    "categoria": "aros",
+    "tipo": "Broche Mariposa",
+    "precio": 11200,
+    "stock": 4
+  },
+  {
+    "codigo": "AR 011",
+    "nombre": "Aros Perla Blanca",
+    "categoria": "aros",
+    "tipo": "Broche Mariposa",
+    "precio": 11200,
+    "stock": 5
+  },
+  {
+    "codigo": "AR 012",
+    "nombre": "Aros Estrellas",
+    "categoria": "aros",
+    "tipo": "Abridores",
+    "precio": 4800,
+    "stock": 6
+  },
+  {
+    "codigo": "AR 013",
+    "nombre": "Aros Florcitas",
+    "categoria": "aros",
+    "tipo": "Abridores",
+    "precio": 4800,
+    "stock": 7
+  },
+  {
+    "codigo": "PU 001",
+    "nombre": "Pulsera Cadena",
+    "categoria": "pulseras",
+    "tipo": "Plata 925",
+    "precio": 30000,
+    "stock": 1
+  },
+  {
+    "codigo": "PU 002",
+    "nombre": "Pulsera Dije Estrella",
+    "categoria": "pulseras",
+    "tipo": "Plata 925",
+    "precio": 36000,
+    "stock": 1
+  },
+  {
+    "codigo": "PU 003",
+    "nombre": "Pulsera Puntos",
+    "categoria": "pulseras",
+    "tipo": "Plata 925",
+    "precio": 30000,
+    "stock": 1
+  },
+  {
+    "codigo": "PU 004",
+    "nombre": "Pulsera Huellas",
+    "categoria": "pulseras",
+    "tipo": "Acero Blanco",
+    "precio": 10000,
+    "stock": 1
+  },
+  {
+    "codigo": "PU 005",
+    "nombre": "Pulsera Caracol",
+    "categoria": "pulseras",
+    "tipo": "Acero Blanco",
+    "precio": 8000,
+    "stock": 1
+  },
+  {
+    "codigo": "CA 001",
+    "nombre": "Cadena Estrella",
+    "categoria": "cadenas",
+    "tipo": "Plata 925",
+    "precio": 40000,
+    "stock": 1
+  },
+  {
+    "codigo": "CA 002",
+    "nombre": "Cadena Corazon",
+    "categoria": "cadenas",
+    "tipo": "Plata 925",
+    "precio": 60000,
+    "stock": 1
+  },
+  {
+    "codigo": "CA 003",
+    "nombre": "Cadena Perla",
+    "categoria": "cadenas",
+    "tipo": "Plata 925",
+    "precio": 50000,
+    "stock": 1
+  },
+  {
+    "codigo": "CA 004",
+    "nombre": "Cadena Piedra",
+    "categoria": "cadenas",
+    "tipo": "Plata 925",
+    "precio": 60000,
+    "stock": 1
+  }
+]
