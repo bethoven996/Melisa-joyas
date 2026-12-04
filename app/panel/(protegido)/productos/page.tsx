@@ -9,7 +9,7 @@ export default async function Productos() {
   const sb = await supabaseServidor();
   const { data, error } = await sb
     .from("productos")
-    .select("id, codigo, nombre, categoria, tipo, costo, precio, stock, activo, producto_fotos(ruta, orden)")
+    .select("id, codigo, nombre, categoria, tipo, costo, precio, precio_oferta, stock, activo, producto_fotos(ruta, orden)")
     .order("codigo");
 
   const filas: FilaProducto[] = (data ?? []).map((p) => {
@@ -21,6 +21,7 @@ export default async function Productos() {
       categoria: p.categoria,
       costo: p.costo === null ? null : Number(p.costo),
       precio: Number(p.precio),
+      oferta: p.precio_oferta !== null && Number(p.precio_oferta) < Number(p.precio) ? Number(p.precio_oferta) : null,
       stock: p.stock,
       activo: p.activo,
       fotos: fotos.length,

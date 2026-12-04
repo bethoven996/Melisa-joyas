@@ -26,6 +26,7 @@ await db.exec(`
 `);
 await db.exec(fs.readFileSync(M + "0001_esquema.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0002_fotos.sql", "utf8"));
+await db.exec(fs.readFileSync(M + "0003_ofertas.sql", "utf8"));
 await db.exec(`grant all on all tables in schema public to service_role;
   grant all on all sequences in schema public to service_role; alter role service_role bypassrls;`);
 console.log("Migraciones aplicadas");
@@ -136,6 +137,26 @@ const ped = (await q(`insert into pedidos (cliente, items, total) values ('Ana',
 await como("authenticated", ADMIN);
 await q(`select registrar_venta($1::jsonb, 'web', null, 'Ana', 0, null, $2)`, [JSON.stringify([{ producto_id: ids["AR 001"], cantidad: 1 }]), ped]);
 check((await q(`select estado from pedidos where id=$1`, [ped]))[0].estado === "confirmado", "el pedido queda confirmado y vinculado");
+
+
+// ── 10. Ofertas ──
+console.log("\n10. Ofertas");
+await como("service_role");
+await q(`select aplicar_planilla('pulseras', $1::jsonb)`, [JSON.stringify([
+  { codigo: "PU 001", nombre: "Pulsera Cadena", tipo: "Acero", costo: 3000, precio: 6000, precio_oferta: 4500, stock: 5, publicable: true },
+])]);
+await como("anon");
+const of = (await q(`select precio::int, precio_oferta::int from productos where codigo='PU 001'`))[0];
+check(of.precio === 6000 && of.precio_oferta === 4500, `la tienda ve precio y oferta (${JSON.stringify(of)})`);
+await como("authenticated", ADMIN);
+const idPu = (await q(`select id from productos where codigo='PU 001'`))[0].id;
+const vOf = (await q(`select registrar_venta($1::jsonb, 'presencial') id`, [JSON.stringify([{ producto_id: idPu, cantidad: 2 }])]))[0].id;
+check((await q(`select total::int t from ventas where id=$1`, [vOf]))[0].t === 9000, "la venta cobra el precio de oferta (2 × 4.500)");
+await como("service_role");
+await q(`select aplicar_planilla('pulseras', $1::jsonb)`, [JSON.stringify([
+  { codigo: "PU 001", nombre: "Pulsera Cadena", tipo: "Acero", costo: 3000, precio: 6000, precio_oferta: null, stock: 3, publicable: true },
+])]);
+check((await q(`select precio_oferta from productos where codigo='PU 001'`))[0].precio_oferta === null, "si se borra la oferta en la planilla, vuelve el precio normal");
 
 console.log(`\n${ok} ok, ${fail} fallas`);
 process.exit(fail ? 1 : 0);

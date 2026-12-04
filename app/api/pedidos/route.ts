@@ -35,14 +35,18 @@ export async function POST(req: Request) {
   const sb = supabaseAdmin();
   const { data: productos, error } = await sb
     .from("productos")
-    .select("id, codigo, nombre, precio")
+    .select("id, codigo, nombre, precio, precio_oferta")
     .in("codigo", pedidos.map((i) => i.codigo))
     .eq("activo", true);
   if (error) return NextResponse.json({ error: "No se pudo guardar" }, { status: 500 });
 
+  // Precio que se cobra: el de oferta si es menor al normal
+  const cobrar = (p: { precio: number; precio_oferta: number | null }) =>
+    p.precio_oferta !== null && Number(p.precio_oferta) < Number(p.precio) ? Number(p.precio_oferta) : Number(p.precio);
+
   const items = pedidos.flatMap((i) => {
     const p = productos.find((x) => x.codigo === i.codigo);
-    return p ? [{ producto_id: p.id, codigo: p.codigo, nombre: p.nombre, cantidad: i.cantidad, precio: Number(p.precio) }] : [];
+    return p ? [{ producto_id: p.id, codigo: p.codigo, nombre: p.nombre, cantidad: i.cantidad, precio: cobrar(p) }] : [];
   });
   if (items.length === 0) return NextResponse.json({ error: "Productos inexistentes" }, { status: 400 });
 

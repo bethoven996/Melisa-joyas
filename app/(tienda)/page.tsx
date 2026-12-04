@@ -33,7 +33,7 @@ export default async function Inicio() {
           </div>
         </div>
         {/* Reemplazá por la foto principal: src="/hero.jpg" (subila a /public) */}
-        <Foto alt="Joyas de la colección" className="h-[420px] min-w-0 flex-[1_1_420px] sm:h-[520px]" prioridad sizes="50vw" />
+        <Foto src={tienda.fotoPortada ?? undefined} alt="Joyas de la colección" className="h-[420px] min-w-0 flex-[1_1_420px] sm:h-[520px]" prioridad sizes="50vw" />
       </section>
 
       {/* CATEGORÍAS */}
@@ -89,7 +89,7 @@ export default async function Inicio() {
         className="mx-auto flex max-w-[1240px] scroll-mt-24 flex-wrap items-center gap-12 px-6 py-18"
       >
         {/* Reemplazá por una foto de ella o del taller */}
-        <Foto alt="Nuestra historia" className="h-[400px] min-w-0 flex-[1_1_380px]" sizes="50vw" />
+        <Foto src={tienda.fotoHistoria ?? undefined} alt="Nuestra historia" className="h-[400px] min-w-0 flex-[1_1_380px]" sizes="50vw" />
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <p className="etiqueta text-dorado">Nuestra historia</p>
           <h2 id="nos" className="font-serif text-[44px] font-medium leading-tight">

@@ -45,6 +45,7 @@ for (const h of leerExcel(archivo)) {
       categoria: conf.categoria,
       tipo: p.tipo,
       precio: p.precio,
+      ...(p.precio_oferta && { precioOferta: p.precio_oferta }),
       stock: p.stock,
       ...(imagen && { imagen }),
       ...(p.nuevo && { nuevo: true }),

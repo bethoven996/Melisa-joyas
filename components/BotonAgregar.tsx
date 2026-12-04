@@ -1,6 +1,6 @@
 "use client";
 
-import { agotado, type Producto } from "@/lib/productos";
+import { agotado, precioFinal, type Producto } from "@/lib/productos";
 import { useCarrito } from "./Carrito";
 
 export function BotonAgregar({
@@ -23,7 +23,7 @@ export function BotonAgregar({
       disabled={sinStock}
       onClick={() =>
         agregar(
-          { codigo: producto.codigo, nombre: producto.nombre, precio: producto.precio },
+          { codigo: producto.codigo, nombre: producto.nombre, precio: precioFinal(producto) },
           cantidad
         )
       }

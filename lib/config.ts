@@ -6,6 +6,9 @@ export const tienda = {
   nombre: "Renz Joyas",
   // Imagen del logo dentro de /public (ej. "/logo.png"). Con null se muestra el nombre en texto.
   logo: "/logo.png" as string | null,
+  // Fotos del inicio (dentro de /public). Con null se muestra el recuadro "Foto próximamente".
+  fotoPortada: "/fotos/portada.jpg" as string | null,
+  fotoHistoria: "/fotos/historia.jpg" as string | null,
   frase: "Brillo para todos los días",
   descripcion:
     "Piezas de plata y acero pensadas para acompañarte todos los días, del trabajo a la salida.",

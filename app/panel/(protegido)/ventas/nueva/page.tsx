@@ -13,7 +13,7 @@ export default async function NuevaVenta({ searchParams }: Props) {
 
   const { data } = await sb
     .from("productos")
-    .select("id, codigo, nombre, categoria, precio, stock, producto_fotos(ruta, orden)")
+    .select("id, codigo, nombre, categoria, precio, precio_oferta, stock, producto_fotos(ruta, orden)")
     .eq("activo", true)
     .order("codigo");
 
@@ -24,7 +24,9 @@ export default async function NuevaVenta({ searchParams }: Props) {
       codigo: p.codigo,
       nombre: p.nombre,
       categoria: p.categoria,
-      precio: Number(p.precio),
+      // Igual que la base: si hay oferta menor al precio normal, se cobra la oferta
+      precio:
+        p.precio_oferta !== null && Number(p.precio_oferta) < Number(p.precio) ? Number(p.precio_oferta) : Number(p.precio),
       stock: p.stock,
       foto: foto ? urlFoto(foto.ruta) : undefined,
     };

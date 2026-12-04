@@ -30,6 +30,7 @@ npm run dev            # http://localhost:3000  ·  panel: http://localhost:3000
 2. **SQL Editor** → pegá y corré, en este orden:
    - `supabase/migrations/0001_esquema.sql` (tablas, seguridad, funciones de ventas y sync)
    - `supabase/migrations/0002_fotos.sql` (bucket de fotos)
+   - `supabase/migrations/0003_ofertas.sql` (columna de precio de oferta)
 3. **Authentication → Sign In / Providers → Email:** desactivá **“Allow new users to sign up”**. Solo entra la cuenta que creás vos.
 4. **Authentication → Users → Add user:** creá la cuenta de ella (email y contraseña, con *Auto Confirm*).
 5. **SQL Editor:** corré `supabase/seed_admin.sql` con el email de ella. Esto le da permisos de admin.
@@ -57,7 +58,10 @@ La planilla tiene que tener **una pestaña por categoría** con estos nombres (s
 | GARGANTILLAS | Gargantillas |
 | DIJES | Dijes |
 
-Columnas (en cualquier orden, la fila 1 son los encabezados): **CODIGO · DESCRIPCION · Tipo · Costo · Precio venta · Stock · Notas**, y opcionalmente una celda **“Margen de ganancia”** con el % debajo (como en el Excel que corregimos). Las demás pestañas (COMPRAS, etc.) se ignoran.
+Columnas (en cualquier orden, la fila 1 son los encabezados): **CODIGO · DESCRIPCION · Tipo · Costo · Precio venta · Precio oferta · Stock · Notas**, y opcionalmente una celda **“Margen de ganancia”** con el % debajo (como en el Excel que corregimos). Las demás pestañas (COMPRAS, etc.) se ignoran.
+
+- **Precio oferta** (opcional): si tiene un valor menor al precio de venta, el producto aparece en **Ofertas** con el precio viejo tachado, y el carrito, los pedidos y el panel cobran ese precio. Para terminar la oferta, se borra la celda.
+- **Notas**: `nuevo` → aparece en **Novedades** · `destacado` → sale primero en “Más vendidos”.
 
 Pasos:
 1. Si el inventario está en Excel: subilo a Google Drive → Abrir con Google Sheets → **Archivo → Guardar como Hoja de cálculo de Google**.
@@ -130,5 +134,4 @@ scripts/                    Importar Excel a Supabase / generar productos.json
 | Colores y tipografías | `app/globals.css` (bloque `@theme`) |
 | Textos de envíos y cuidados | `app/(tienda)/producto/[codigo]/page.tsx` |
 | Canales y medios de pago del panel | `lib/panel/formato.ts` (y el `check` en `0001_esquema.sql`) |
-#   M e l i s a - j o y a s  
- 
+| Opciones de la barra (Novedades, Ofertas…), cuántas categorías se ven antes de “Más”, rangos de Regalos | `lib/config.ts` (`secciones`, `categoriasEnBarra`, `rangosRegalo`) |

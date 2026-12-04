@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import {
   agotado,
   categoriaPorSlug,
-  precio,
   productoPorSlug,
   relacionados,
   slugCodigo,
@@ -15,6 +14,8 @@ import { TarjetaProducto } from "@/components/TarjetaProducto";
 import { CompraProducto } from "@/components/CompraProducto";
 import { Galeria } from "@/components/Galeria";
 import { IconoWhatsApp } from "@/components/Iconos";
+import { BotonFavorito } from "@/components/Favoritos";
+import { Precio } from "@/components/Precio";
 
 type Props = { params: Promise<{ codigo: string }> };
 
@@ -55,8 +56,11 @@ export default async function PaginaProducto({ params }: Props) {
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-6">
           <div className="flex flex-col gap-2">
             <span className="etiqueta text-dorado">{p.tipo}</span>
-            <h1 className="font-serif text-[44px] font-medium leading-tight">{p.nombre}</h1>
-            <span className="text-2xl font-medium">{precio(p.precio)}</span>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="font-serif text-[44px] font-medium leading-tight">{p.nombre}</h1>
+              <BotonFavorito codigo={p.codigo} nombre={p.nombre} className="mt-2 shrink-0 border border-linea" />
+            </div>
+            <Precio p={p} grande />
             {sinStock && <span className="text-sm font-medium text-[#9c0006]">Sin stock por ahora</span>}
             {pocas && <span className="text-sm text-dorado">¡Quedan pocas unidades!</span>}
           </div>

@@ -10,7 +10,8 @@ export type Producto = {
   nombre: string;
   categoria: CategoriaSlug;
   tipo: string;
-  precio: number;
+  precio: number; // precio normal
+  precioOferta?: number | null; // si es menor al precio normal, el producto está en oferta
   stock: number | null; // null = sin dato, se muestra disponible
   imagen?: string; // foto principal
   imagenes?: string[]; // todas las fotos, la principal primero
@@ -29,7 +30,7 @@ export const todosLosProductos = cache(async (): Promise<Producto[]> => {
 
   const { data, error } = await supabasePublico()
     .from("productos")
-    .select("id, codigo, nombre, categoria, tipo, precio, stock, nuevo, destacado, producto_fotos(ruta, orden)")
+    .select("id, codigo, nombre, categoria, tipo, precio, precio_oferta, stock, nuevo, destacado, producto_fotos(ruta, orden)")
     .eq("activo", true)
     .order("codigo");
 
@@ -49,6 +50,7 @@ export const todosLosProductos = cache(async (): Promise<Producto[]> => {
       categoria: p.categoria as CategoriaSlug,
       tipo: p.tipo ?? "",
       precio: Number(p.precio),
+      precioOferta: p.precio_oferta === null ? null : Number(p.precio_oferta),
       stock: p.stock,
       nuevo: p.nuevo,
       destacado: p.destacado,
@@ -63,6 +65,23 @@ export const slugCodigo = (codigo: string) => codigo.trim().toLowerCase().replac
 
 export const agotado = (p: Producto) => p.stock !== null && p.stock <= 0;
 
+export const enOferta = (p: Producto) => p.precioOferta != null && p.precioOferta < p.precio;
+
+/** Lo que se cobra: el precio de oferta si hay, si no el normal */
+export const precioFinal = (p: Producto) => (enOferta(p) ? p.precioOferta! : p.precio);
+
+export const porcentajeOff = (p: Producto) => (enOferta(p) ? Math.round((1 - p.precioOferta! / p.precio) * 100) : 0);
+
+const disponiblesPrimero = (a: Producto, b: Producto) => Number(agotado(a)) - Number(agotado(b));
+
+export async function novedades() {
+  return (await todosLosProductos()).filter((p) => p.nuevo).sort(disponiblesPrimero);
+}
+
+export async function ofertas() {
+  return (await todosLosProductos()).filter(enOferta).sort((a, b) => porcentajeOff(b) - porcentajeOff(a));
+}
+
 export const categoriaPorSlug = (slug: string) => categorias.find((c) => c.slug === slug);
 
 export async function productosDeCategoria(slug: string) {
@@ -75,8 +94,10 @@ export async function productoPorSlug(slug: string) {
 
 export async function destacados(cantidad = 8) {
   const todos = await todosLosProductos();
-  const marcados = todos.filter((p) => p.destacado && !agotado(p));
-  const resto = todos.filter((p) => !p.destacado && !agotado(p));
+  // Primero los marcados como destacados; dentro de cada grupo, los que tienen foto
+  const conFotoPrimero = (a: Producto, b: Producto) => Number(!a.imagen) - Number(!b.imagen);
+  const marcados = todos.filter((p) => p.destacado && !agotado(p)).sort(conFotoPrimero);
+  const resto = todos.filter((p) => !p.destacado && !agotado(p)).sort(conFotoPrimero);
   return [...marcados, ...resto].slice(0, cantidad);
 }
 

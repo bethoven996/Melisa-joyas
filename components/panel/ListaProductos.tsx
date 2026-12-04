@@ -12,6 +12,7 @@ export type FilaProducto = {
   categoria: string;
   costo: number | null;
   precio: number;
+  oferta: number | null;
   stock: number | null;
   activo: boolean;
   fotos: number;
@@ -23,7 +24,7 @@ const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 export function ListaProductos({ filas }: { filas: FilaProducto[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
-  const [filtro, setFiltro] = useState<"" | "sin-foto" | "stock-bajo" | "ocultos">("");
+  const [filtro, setFiltro] = useState<"" | "sin-foto" | "stock-bajo" | "en-oferta" | "ocultos">("");
 
   const visibles = useMemo(
     () =>
@@ -31,6 +32,7 @@ export function ListaProductos({ filas }: { filas: FilaProducto[] }) {
         if (cat && f.categoria !== cat) return false;
         if (filtro === "sin-foto" && (f.fotos > 0 || !f.activo)) return false;
         if (filtro === "stock-bajo" && !(f.activo && f.stock !== null && f.stock <= 1)) return false;
+        if (filtro === "en-oferta" && !(f.activo && f.oferta)) return false;
         if (filtro === "ocultos" && f.activo) return false;
         if (!filtro && !f.activo) return false;
         return !q || sinAcentos(`${f.nombre} ${f.codigo}`).includes(sinAcentos(q));
@@ -58,6 +60,7 @@ export function ListaProductos({ filas }: { filas: FilaProducto[] }) {
           <option value="">En la tienda</option>
           <option value="sin-foto">Sin foto ({sinFoto})</option>
           <option value="stock-bajo">Stock 0 o 1</option>
+          <option value="en-oferta">En oferta</option>
           <option value="ocultos">Ocultos</option>
         </select>
       </div>
@@ -92,8 +95,17 @@ export function ListaProductos({ filas }: { filas: FilaProducto[] }) {
                   </Link>
                 </td>
                 <td className="p-3 text-right text-gris">{f.costo === null ? "—" : pesos(f.costo)}</td>
-                <td className="p-3 text-right">{pesos(f.precio)}</td>
-                <td className="p-3 text-right text-gris">{f.costo ? `${Math.round((f.precio / f.costo - 1) * 100)}%` : "—"}</td>
+                <td className="p-3 text-right">
+                  {f.oferta ? (
+                    <>
+                      <span className="font-medium text-[#9c0006]">{pesos(f.oferta)}</span>
+                      <s className="block text-xs text-gris">{pesos(f.precio)}</s>
+                    </>
+                  ) : (
+                    pesos(f.precio)
+                  )}
+                </td>
+                <td className="p-3 text-right text-gris">{f.costo ? `${Math.round(((f.oferta ?? f.precio) / f.costo - 1) * 100)}%` : "—"}</td>
                 <td className={`p-3 text-right ${f.stock === 0 ? "font-medium text-[#9c0006]" : f.stock === 1 ? "text-[#7f6000]" : ""}`}>
                   {f.stock ?? "—"}
                 </td>
