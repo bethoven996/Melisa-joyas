@@ -13,6 +13,9 @@ const icono = "relative flex h-11 w-11 items-center justify-center text-tinta tr
 const contador = "absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-tinta px-1 text-[10px] text-fondo";
 
 const enBarra = categorias.slice(0, categoriasEnBarra);
+// Logotipo en texto: primera palabra grande, el resto chico debajo ("RUNA" / "ACCESORIOS")
+const [palabra1, ...resto] = tienda.nombre.split(" ");
+const marca = [palabra1, resto.join(" ")];
 const enMas = categorias.slice(categoriasEnBarra);
 
 export function Header() {
@@ -85,8 +88,11 @@ export function Header() {
               {tienda.logo ? (
                 <Image src={tienda.logo} alt={tienda.nombre} width={1000} height={509} priority sizes="180px" className="h-14 w-auto sm:h-[72px]" />
               ) : (
-                <span className="whitespace-nowrap text-lg font-normal uppercase tracking-[0.22em] sm:text-2xl sm:tracking-[0.28em]">
-                  {tienda.nombre}
+                <span className="flex flex-col items-center leading-none">
+                  <span className="text-[22px] font-normal uppercase tracking-[0.32em] sm:text-[28px]">{marca[0]}</span>
+                  {marca[1] && (
+                    <span className="mt-1.5 text-[9px] uppercase tracking-[0.5em] text-tinta-suave sm:text-[11px]">{marca[1]}</span>
+                  )}
                 </span>
               )}
             </Link>
