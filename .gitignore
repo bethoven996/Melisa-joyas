@@ -9,3 +9,8 @@ next-env.d.ts
 # El Excel tiene los costos: no lo subas a GitHub
 data/INVENTARIO.xlsx
 .env.local
+
+# Planillas con costos: nunca a GitHub
+data/*.xlsx
+*.xlsx
+*.xls

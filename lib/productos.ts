@@ -40,9 +40,12 @@ export const todosLosProductos = cache(async (): Promise<Producto[]> => {
   }
 
   return data.map((p) => {
-    const fotos = [...(p.producto_fotos ?? [])]
+    const subidas = [...(p.producto_fotos ?? [])]
       .sort((a, b) => a.orden - b.orden)
       .map((f) => urlFoto(f.ruta));
+    // Si todavía no se subió ninguna foto desde el panel, usa la de muestra de /public/productos
+    const muestra = (respaldo as Producto[]).find((r) => r.codigo === p.codigo)?.imagen;
+    const fotos = subidas.length ? subidas : muestra ? [muestra] : [];
     return {
       id: p.id,
       codigo: p.codigo,
