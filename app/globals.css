@@ -13,8 +13,8 @@
   --color-dorado-claro: #d9a866;
   --color-rosa: #f3d3d1; /* barra superior */
 
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Jost", system-ui, sans-serif;
+  --font-serif: "Marcellus", Georgia, serif; /* títulos y nombres */
+  --font-sans: "Nunito Sans", system-ui, sans-serif; /* textos, menú y botones */
 }
 
 html {

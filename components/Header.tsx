@@ -150,7 +150,7 @@ export function Header() {
         )}
 
         {/* Fila 2: secciones + categorías + Más (escritorio) */}
-        <nav aria-label="Principal" className="mx-auto hidden max-w-[1240px] items-center gap-x-8 px-6 pb-4 pt-1 lg:flex">
+        <nav aria-label="Principal" className="mx-auto hidden max-w-[1240px] items-center justify-center gap-x-8 px-6 pb-4 pt-1 lg:flex">
           {secciones.map((s) => (
             <Link key={s.href} href={s.href} className={linkBarra(s.href)}>{s.nombre}</Link>
           ))}

@@ -18,7 +18,7 @@ export const tienda = {
   // Número de WhatsApp en formato internacional, SIN +, espacios ni guiones.
   // Argentina celular: 549 + característica sin 0 + número sin 15.
   // Ej: Rosario 341 15 555-1234  →  "5493415551234"
-  whatsapp: "5493410000000",
+  whatsapp: "5493413266765",
 
   instagram: "usuario", // sin @
   ciudad: "Rosario, Santa Fe",

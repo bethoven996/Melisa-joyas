@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 // Tipografías alojadas en el propio sitio (no dependen de Google Fonts)
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/jost/300.css";
-import "@fontsource/jost/400.css";
-import "@fontsource/jost/500.css";
+import "@fontsource/marcellus/400.css"; // títulos (tiene un solo peso)
+import "@fontsource/nunito-sans/300.css"; // textos, menú y botones
+import "@fontsource/nunito-sans/400.css";
+import "@fontsource/nunito-sans/500.css";
+import "@fontsource/nunito-sans/600.css";
 import "./globals.css";
 import { tienda } from "@/lib/config";
 
