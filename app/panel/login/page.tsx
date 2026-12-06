@@ -12,7 +12,7 @@ export default function Login() {
       <div className="w-full max-w-[400px] bg-white p-8 shadow-sm">
         {tienda.logo ? (
           <h1 className="mb-6 flex justify-center">
-            <Image src={tienda.logo} alt={tienda.nombre} width={1000} height={509} priority sizes="220px" className="h-auto w-[220px]" />
+            <Image src={tienda.logo} alt={tienda.nombre} width={900} height={579} priority sizes="220px" className="h-auto w-[220px]" />
           </h1>
         ) : (
           <h1 className="mb-6 text-center font-serif text-3xl font-semibold tracking-[0.08em]">{tienda.nombre}</h1>

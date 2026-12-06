@@ -5,9 +5,11 @@
 export const tienda = {
   nombre: "Runa Accesorios",
   // Imagen del logo dentro de /public (ej. "/logo.png"). Con null se muestra el nombre en texto.
-  logo: null as string | null,
+  logo: "/logo-runa.png" as string | null,
   // Fotos del inicio (dentro de /public). Con null se muestra el recuadro "Foto próximamente".
-  fotoPortada: "/fotos/portada.jpg" as string | null,
+  fotoPortada: "/fotos/fondo.jpg" as string | null,
+  // Qué parte de la foto de portada se ve (horizontal vertical). Ej: "50% 60%"
+  encuadrePortada: "50% 60%",
   fotoHistoria: "/fotos/historia.jpg" as string | null,
   frase: "Brillo para todos los días",
   descripcion:

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { categorias, tienda } from "@/lib/config";
 import { destacados, productosDeCategoria } from "@/lib/productos";
 import { Foto } from "@/components/Foto";
@@ -17,23 +18,41 @@ export default async function Inicio() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-12 px-6 py-14">
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-6">
-          <p className="etiqueta text-dorado">Nueva colección</p>
-          <h1 className="text-[40px] font-normal uppercase leading-[1.08] tracking-[0.03em] sm:text-[56px]">{tienda.frase}</h1>
-          <p className="max-w-[480px] text-lg leading-relaxed text-tinta-suave">{tienda.descripcion}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="#destacados" className="boton boton-lleno">
-              Ver colección
-            </Link>
-            <Link href="#nosotros" className="boton boton-borde">
-              Conocenos
-            </Link>
+      {/* HERO: foto a todo el ancho con el texto encima */}
+      <section className="relative isolate flex min-h-[720px] items-end overflow-hidden lg:min-h-[620px] lg:items-center">
+        {tienda.fotoPortada ? (
+          <Image
+            src={tienda.fotoPortada}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover"
+            style={{ objectPosition: tienda.encuadrePortada }}
+          />
+        ) : (
+          <div className="absolute inset-0 -z-20 bg-foto" />
+        )}
+        {/* Velo para que el texto se lea: desde abajo en el celular, desde la izquierda en la compu */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-fondo from-40% via-fondo/60 via-60% to-transparent to-80% lg:bg-linear-to-r lg:from-fondo/90 lg:from-0% lg:via-fondo/45 lg:via-50% lg:to-transparent lg:to-100%"
+        />
+        <div className="mx-auto w-full max-w-[1240px] px-6 pb-12 pt-[360px] lg:py-20">
+          <div className="flex max-w-[500px] flex-col gap-5">
+            <p className="etiqueta text-dorado">Nueva colección</p>
+            <h1 className="font-serif text-[42px] font-medium uppercase leading-[1.02] tracking-[0.02em] sm:text-[60px]">{tienda.frase}</h1>
+            <p className="text-lg leading-relaxed text-tinta-suave">{tienda.descripcion}</p>
+            <div className="flex flex-wrap items-center gap-6 pt-1">
+              <Link href="#destacados" className="boton boton-borde">
+                Ver colección
+              </Link>
+              <Link href="#nosotros" className="text-sm uppercase tracking-[0.14em] underline decoration-1 underline-offset-8 hover:text-dorado">
+                Conocenos
+              </Link>
+            </div>
           </div>
         </div>
-        {/* Reemplazá por la foto principal: src="/hero.jpg" (subila a /public) */}
-        <Foto src={tienda.fotoPortada ?? undefined} alt="Joyas de la colección" className="h-[420px] min-w-0 flex-[1_1_420px] sm:h-[520px]" prioridad sizes="50vw" />
       </section>
 
       {/* CATEGORÍAS */}

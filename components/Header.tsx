@@ -86,7 +86,7 @@ export function Header() {
             {/* El logo siempre vuelve al inicio */}
             <Link href="/" aria-label={`${tienda.nombre} — inicio`} className="flex items-center">
               {tienda.logo ? (
-                <Image src={tienda.logo} alt={tienda.nombre} width={1000} height={509} priority sizes="180px" className="h-14 w-auto sm:h-[72px]" />
+                <Image src={tienda.logo} alt={tienda.nombre} width={900} height={579} priority sizes="140px" className="h-16 w-auto sm:h-20" />
               ) : (
                 <span className="flex flex-col items-center leading-none">
                   <span className="text-[22px] font-normal uppercase tracking-[0.32em] sm:text-[28px]">{marca[0]}</span>
