@@ -9,7 +9,8 @@
     "productos": "node scripts/excel-a-productos.mjs",
     "importar": "node --env-file=.env.local scripts/importar-excel.mjs",
     "test:sql": "node supabase/tests/probar-sql.mjs",
-    "test:planilla": "node apps-script/probar-local.mjs"
+    "test:planilla": "node apps-script/probar-local.mjs",
+    "admin": "node --env-file=.env.local scripts/crear-admin.mjs"
   },
   "dependencies": {
     "@fontsource/marcellus": "^5.3.1",
