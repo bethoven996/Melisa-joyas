@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminActual, supabaseServidor } from "@/lib/supabase/servidor";
-import { BUCKET_FOTOS } from "@/lib/supabase/config";
+import { BUCKET_COMPROBANTES, BUCKET_FOTOS } from "@/lib/supabase/config";
 import { pedirSyncCompleto, reflejarStockEnPlanilla } from "@/lib/planilla";
 
 type Resultado = { ok: true; aviso?: string; id?: string } | { ok: false; error: string };
@@ -74,6 +74,36 @@ export async function descartarPedido(id: string): Promise<Resultado> {
   await exigirAdmin();
   const sb = await supabaseServidor();
   const { error } = await sb.from("pedidos").update({ estado: "descartado" }).eq("id", id).eq("estado", "pendiente");
+  if (error) return { ok: false, error: mensaje(error) };
+  revalidatePath("/panel", "layout");
+  return { ok: true };
+}
+
+export async function marcarEntregado(id: string, entregado: boolean): Promise<Resultado> {
+  await exigirAdmin();
+  const sb = await supabaseServidor();
+  const { data, error } = await sb
+    .from("pedidos")
+    .update({ entregado, entregado_en: entregado ? new Date().toISOString() : null })
+    .eq("id", id)
+    .select("venta_id")
+    .single();
+  if (error) return { ok: false, error: mensaje(error) };
+  // Si ya tenía venta registrada, la venta también pasa a "entregada"
+  if (entregado && data?.venta_id) {
+    await sb.from("ventas").update({ estado: "entregada" }).eq("id", data.venta_id).eq("estado", "pagada");
+  }
+  revalidatePath("/panel", "layout");
+  return { ok: true };
+}
+
+/** Borra el pedido y su comprobante. Si tenía venta registrada, la venta queda. */
+export async function eliminarPedido(id: string): Promise<Resultado> {
+  await exigirAdmin();
+  const sb = await supabaseServidor();
+  const { data: ped } = await sb.from("pedidos").select("comprobante").eq("id", id).single();
+  if (ped?.comprobante) await sb.storage.from(BUCKET_COMPROBANTES).remove([ped.comprobante]);
+  const { error } = await sb.from("pedidos").delete().eq("id", id);
   if (error) return { ok: false, error: mensaje(error) };
   revalidatePath("/panel", "layout");
   return { ok: true };

@@ -28,7 +28,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   }
 
   const [{ count: pedidos }, { data: pendPlanilla }] = await Promise.all([
-    sb.from("pedidos").select("id", { count: "exact", head: true }).eq("estado", "pendiente"),
+    sb.from("pedidos").select("id", { count: "exact", head: true }).eq("entregado", false).neq("estado", "descartado"),
     sb.rpc("planilla_pendientes_count"),
   ]);
 

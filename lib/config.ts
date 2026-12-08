@@ -38,6 +38,15 @@ export const tienda = {
 
   // Opciones de entrega que el cliente elige antes de mandar el pedido.
   entregas: ["Retiro en persona", "Envío en Rosario", "Envío al interior"],
+
+  // Datos para transferir: se muestran en la página donde el cliente sube el comprobante.
+  // Si alias queda vacío, no se muestran.
+  transferencia: {
+    alias: "",
+    cbu: "",
+    titular: "",
+    banco: "",
+  },
 };
 
 // Categorías: el "slug" tiene que coincidir con el campo "categoria" de cada producto.

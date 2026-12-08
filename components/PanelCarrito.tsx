@@ -13,13 +13,24 @@ export function PanelCarrito() {
   const [entrega, setEntrega] = useState(tienda.entregas[0]);
   const [direccion, setDireccion] = useState("");
   const [nota, setNota] = useState("");
+  // Después de mandar: mensaje de confirmación + link para subir el comprobante
+  const [enviado, setEnviado] = useState<{ texto: string; link: string | null } | null>(null);
+
+  const cerrarTodo = () => {
+    setEnviado(null);
+    cerrar();
+  };
 
   const pideDireccion = entrega !== tienda.entregas[0];
   const listo = items.length > 0 && nombre.trim() && (!pideDireccion || direccion.trim());
 
   useEffect(() => {
     if (!abierto) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setEnviado(null);
+      cerrar();
+    };
     document.addEventListener("keydown", esc);
     document.body.style.overflow = "hidden";
     return () => {
@@ -29,7 +40,10 @@ export function PanelCarrito() {
   }, [abierto, cerrar]);
 
   const enviar = () => {
-    const texto = mensajePedido(items, { nombre, entrega, direccion, nota });
+    // Link privado del pedido para subir el comprobante de transferencia
+    const token = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "";
+    const link = token ? `${window.location.origin}/pedido/${token}` : null;
+    const texto = mensajePedido(items, { nombre, entrega, direccion, nota, linkComprobante: link ?? undefined });
     // Primero WhatsApp (si se abre después de esperar, el navegador lo bloquea como popup)
     window.open(linkWhatsApp(texto), "_blank", "noopener");
     // Y queda registrado como pedido pendiente en el panel
@@ -38,6 +52,7 @@ export function PanelCarrito() {
       headers: { "Content-Type": "application/json" },
       keepalive: true,
       body: JSON.stringify({
+        token,
         cliente: nombre,
         entrega,
         direccion: pideDireccion ? direccion : "",
@@ -45,6 +60,8 @@ export function PanelCarrito() {
         items: items.map((i) => ({ codigo: i.codigo, cantidad: i.cantidad })),
       }),
     }).catch(() => {});
+    setEnviado({ texto, link });
+    vaciar();
   };
 
   return (
@@ -53,7 +70,7 @@ export function PanelCarrito() {
       aria-hidden={!abierto}
     >
       <div
-        onClick={cerrar}
+        onClick={cerrarTodo}
         className={`absolute inset-0 bg-tinta/40 transition-opacity ${abierto ? "opacity-100" : "opacity-0"}`}
       />
       <aside
@@ -66,15 +83,36 @@ export function PanelCarrito() {
       >
         <div className="flex items-center justify-between border-b border-linea px-6 py-5">
           <h2 className="font-serif text-2xl font-medium">Tu pedido</h2>
-          <button onClick={cerrar} aria-label="Cerrar carrito" className="flex h-11 w-11 items-center justify-center">
+          <button onClick={cerrarTodo} aria-label="Cerrar carrito" className="flex h-11 w-11 items-center justify-center">
             <IconoCerrar size={22} />
           </button>
         </div>
 
-        {items.length === 0 ? (
+        {enviado ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+            <p className="font-serif text-3xl">¡Pedido enviado!</p>
+            <p className="text-tinta-suave">Terminá de mandarlo en WhatsApp. Ahí coordinamos el pago y la entrega.</p>
+            {enviado.link && (
+              <div className="mt-2 flex flex-col items-center gap-3 border-t border-linea pt-5">
+                <p className="text-sm text-tinta-suave">
+                  ¿Pagás por transferencia? Cuando la hagas, subí el comprobante acá. El link también quedó en tu mensaje.
+                </p>
+                <a href={enviado.link} className="boton boton-lleno">
+                  Subir comprobante
+                </a>
+              </div>
+            )}
+            <a href={linkWhatsApp(enviado.texto)} target="_blank" rel="noopener" className="text-sm text-gris underline">
+              ¿No se abrió WhatsApp? Tocá acá
+            </a>
+            <button onClick={cerrarTodo} className="boton boton-borde">
+              Seguir mirando
+            </button>
+          </div>
+        ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center text-tinta-suave">
             <p>Todavía no agregaste nada.</p>
-            <button onClick={cerrar} className="boton boton-borde">
+            <button onClick={cerrarTodo} className="boton boton-borde">
               Seguir mirando
             </button>
           </div>

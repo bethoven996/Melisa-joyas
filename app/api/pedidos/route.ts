@@ -50,7 +50,12 @@ export async function POST(req: Request) {
   });
   if (items.length === 0) return NextResponse.json({ error: "Productos inexistentes" }, { status: 400 });
 
+  // Link privado para que el cliente suba el comprobante (lo genera el navegador)
+  const token = texto(body.token, 36);
+  const tokenValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token);
+
   const { error: e2 } = await sb.from("pedidos").insert({
+    token: tokenValido ? token : null,
     cliente: texto(body.cliente, 80),
     entrega: texto(body.entrega, 60),
     direccion: texto(body.direccion, 200),

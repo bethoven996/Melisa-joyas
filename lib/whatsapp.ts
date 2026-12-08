@@ -13,6 +13,8 @@ export type DatosCliente = {
   entrega: string;
   direccion: string;
   nota: string;
+  /** Link privado para subir el comprobante de transferencia */
+  linkComprobante?: string;
 };
 
 export const linkWhatsApp = (texto: string) =>
@@ -35,6 +37,8 @@ export function mensajePedido(items: ItemCarrito[], cliente: DatosCliente) {
     `Entrega: ${cliente.entrega}`,
     cliente.direccion ? `Dirección: ${cliente.direccion}` : null,
     cliente.nota ? `Nota: ${cliente.nota}` : null,
+    cliente.linkComprobante ? `` : null,
+    cliente.linkComprobante ? `Comprobante de transferencia: ${cliente.linkComprobante}` : null,
   ]
     .filter((l) => l !== null)
     .join("\n");

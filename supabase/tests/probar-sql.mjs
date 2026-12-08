@@ -27,6 +27,7 @@ await db.exec(`
 await db.exec(fs.readFileSync(M + "0001_esquema.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0002_fotos.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0003_ofertas.sql", "utf8"));
+await db.exec(fs.readFileSync(M + "0004_pedidos_comprobantes.sql", "utf8"));
 await db.exec(`grant all on all tables in schema public to service_role;
   grant all on all sequences in schema public to service_role; alter role service_role bypassrls;`);
 console.log("Migraciones aplicadas");
@@ -157,6 +158,27 @@ await q(`select aplicar_planilla('pulseras', $1::jsonb)`, [JSON.stringify([
   { codigo: "PU 001", nombre: "Pulsera Cadena", tipo: "Acero", costo: 3000, precio: 6000, precio_oferta: null, stock: 3, publicable: true },
 ])]);
 check((await q(`select precio_oferta from productos where codigo='PU 001'`))[0].precio_oferta === null, "si se borra la oferta en la planilla, vuelve el precio normal");
+
+// ── 11. Pedidos: entregado, comprobante y eliminar ──
+console.log("\n11. Pedidos: entregado / comprobante / eliminar");
+await como("authenticated", ADMIN);
+await q(`update pedidos set entregado = true, entregado_en = now() where id=$1`, [ped]);
+check((await q(`select entregado from pedidos where id=$1`, [ped]))[0].entregado === true, "ella puede marcar un pedido como entregado");
+await como("anon");
+check((await err(`select * from pedidos`))?.includes("permission denied"), "anon NO ve los pedidos");
+await como("authenticated", OTRO);
+await q(`delete from pedidos where id=$1`, [ped]);
+await como("postgres");
+check((await q(`select count(*)::int c from pedidos where id=$1`, [ped]))[0].c === 1, "otra cuenta NO puede borrar pedidos");
+await como("authenticated", ADMIN);
+const vPed = (await q(`select venta_id from pedidos where id=$1`, [ped]))[0].venta_id;
+check(!(await err(`delete from pedidos where id=$1`, [ped])), "ella puede eliminar un pedido con venta registrada");
+await como("postgres");
+const vQueda = (await q(`select pedido_id from ventas where id=$1`, [vPed]))[0];
+check(vQueda && vQueda.pedido_id === null, "la venta queda (solo pierde el vínculo al pedido)");
+const tk = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+await q(`insert into pedidos (cliente, items, total, token) values ('Bea', '[]', 100, $1)`, [tk]);
+check(!!(await err(`insert into pedidos (cliente, items, total, token) values ('Ceci', '[]', 100, $1)`, [tk])), "el link (token) es único por pedido");
 
 console.log(`\n${ok} ok, ${fail} fallas`);
 process.exit(fail ? 1 : 0);

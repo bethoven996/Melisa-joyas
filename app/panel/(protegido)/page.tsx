@@ -41,7 +41,7 @@ export default async function Dashboard() {
       .gte("fecha", desde.toISOString())
       .order("fecha"),
     sb.from("productos").select("id, codigo, nombre, stock").eq("activo", true).lte("stock", 1).order("stock").order("codigo").limit(8),
-    sb.from("pedidos").select("id", { count: "exact", head: true }).eq("estado", "pendiente"),
+    sb.from("pedidos").select("id", { count: "exact", head: true }).eq("entregado", false).neq("estado", "descartado"),
     sb.from("productos").select("id, producto_fotos(id)").eq("activo", true),
   ]);
 
@@ -100,7 +100,7 @@ export default async function Dashboard() {
         <div className="mb-6 flex flex-wrap gap-3 text-sm">
           {(pedidos ?? 0) > 0 && (
             <Link href="/panel/pedidos" className="flex items-center gap-2 border border-dorado-claro bg-[#fbf4e6] px-4 py-3 hover:bg-[#f7ecd6]">
-              <strong className="font-medium">{pedidos}</strong> {pedidos === 1 ? "pedido de la web pendiente" : "pedidos de la web pendientes"} →
+              <strong className="font-medium">{pedidos}</strong> {pedidos === 1 ? "pedido de la web por entregar" : "pedidos de la web por entregar"} →
             </Link>
           )}
           {sinFoto > 0 && (
