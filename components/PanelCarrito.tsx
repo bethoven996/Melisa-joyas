@@ -6,6 +6,7 @@ import { precio } from "@/lib/productos";
 import { linkWhatsApp, mensajePedido } from "@/lib/whatsapp";
 import { useCarrito } from "./Carrito";
 import { IconoCerrar, IconoWhatsApp } from "./Iconos";
+import { prepararComprobante } from "./SubirComprobante";
 
 export function PanelCarrito() {
   const { items, total, abierto, cerrar, cambiarCantidad, quitar, vaciar } = useCarrito();
@@ -15,6 +16,8 @@ export function PanelCarrito() {
   const [nota, setNota] = useState("");
   // Después de mandar: mensaje de confirmación + link para subir el comprobante
   const [enviado, setEnviado] = useState<{ texto: string; link: string | null } | null>(null);
+  const [comprobante, setComprobante] = useState<File | null>(null);
+  const [subida, setSubida] = useState<"no" | "subiendo" | "ok" | "error">("no");
 
   const cerrarTodo = () => {
     setEnviado(null);
@@ -46,8 +49,9 @@ export function PanelCarrito() {
     const texto = mensajePedido(items, { nombre, entrega, direccion, nota, linkComprobante: link ?? undefined });
     // Primero WhatsApp (si se abre después de esperar, el navegador lo bloquea como popup)
     window.open(linkWhatsApp(texto), "_blank", "noopener");
-    // Y queda registrado como pedido pendiente en el panel
-    fetch("/api/pedidos", {
+    const archivo = comprobante;
+    // Y queda registrado como pedido pendiente en el panel (+ el comprobante si lo adjuntó)
+    const guardar = fetch("/api/pedidos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       keepalive: true,
@@ -59,9 +63,26 @@ export function PanelCarrito() {
         nota,
         items: items.map((i) => ({ codigo: i.codigo, cantidad: i.cantidad })),
       }),
-    }).catch(() => {});
+    });
     setEnviado({ texto, link });
+    setSubida(archivo && token ? "subiendo" : "no");
+    setComprobante(null);
     vaciar();
+
+    (async () => {
+      try {
+        const r = await guardar;
+        if (!archivo || !token) return;
+        if (!r.ok) throw new Error();
+        const datos = new FormData();
+        datos.append("token", token);
+        datos.append("archivo", await prepararComprobante(archivo));
+        const r2 = await fetch("/api/comprobante", { method: "POST", body: datos });
+        setSubida(r2.ok ? "ok" : "error");
+      } catch {
+        if (archivo) setSubida("error");
+      }
+    })();
   };
 
   return (
@@ -92,7 +113,17 @@ export function PanelCarrito() {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
             <p className="font-serif text-3xl">¡Pedido enviado!</p>
             <p className="text-tinta-suave">Terminá de mandarlo en WhatsApp. Ahí coordinamos el pago y la entrega.</p>
-            {enviado.link && (
+            {subida === "subiendo" && <p className="text-sm text-tinta-suave">Subiendo tu comprobante…</p>}
+            {subida === "ok" && (
+              <p className="border border-[#9cc9a4] bg-[#eef7ef] px-4 py-3 text-sm text-[#2d6a3a]">✓ Recibimos tu comprobante</p>
+            )}
+            {subida === "error" && enviado.link && (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-sm text-[#9c0006]">No se pudo subir el comprobante. Probá de nuevo desde acá:</p>
+                <a href={enviado.link} className="boton boton-lleno">Subir comprobante</a>
+              </div>
+            )}
+            {subida === "no" && enviado.link && (
               <div className="mt-2 flex flex-col items-center gap-3 border-t border-linea pt-5">
                 <p className="text-sm text-tinta-suave">
                   ¿Pagás por transferencia? Cuando la hagas, subí el comprobante acá. El link también quedó en tu mensaje.
@@ -198,6 +229,29 @@ export function PanelCarrito() {
                   className="h-11 border border-linea bg-white px-3 text-base"
                 />
               </label>
+
+              <div className="flex flex-col gap-1 text-[13px]">
+                Comprobante de transferencia (opcional)
+                <label className="flex h-11 cursor-pointer items-center justify-between gap-3 border border-dashed border-tinta/40 bg-white px-3 text-sm hover:border-tinta">
+                  <span className={`truncate ${comprobante ? "" : "text-gris"}`}>
+                    {comprobante ? comprobante.name : "Adjuntar foto, captura o PDF"}
+                  </span>
+                  <span className="shrink-0 text-dorado underline">{comprobante ? "Cambiar" : "Elegir"}</span>
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    className="sr-only"
+                    onChange={(e) => setComprobante(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+                {comprobante ? (
+                  <button onClick={() => setComprobante(null)} className="self-start text-xs text-gris underline">
+                    Quitar comprobante
+                  </button>
+                ) : (
+                  <span className="text-xs text-gris">¿Todavía no transferiste? Lo podés subir después con el link que te queda en WhatsApp.</span>
+                )}
+              </div>
 
               <button onClick={enviar} disabled={!listo} className="boton boton-lleno mt-1 w-full">
                 <IconoWhatsApp size={20} /> Enviar pedido por WhatsApp

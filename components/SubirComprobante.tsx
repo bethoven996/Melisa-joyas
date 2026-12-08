@@ -7,7 +7,7 @@ const MAX = 5 * 1024 * 1024;
 const LADO = 1800; // las fotos se achican a este tamaño (los números siguen legibles)
 
 /** Achica fotos grandes en el navegador. Si no se puede (PDF, HEIC en Chrome), manda el original. */
-async function preparar(archivo: File): Promise<File> {
+export async function prepararComprobante(archivo: File): Promise<File> {
   if (!archivo.type.startsWith("image/") || archivo.size < 700 * 1024) return archivo;
   try {
     const img = await createImageBitmap(archivo);
@@ -34,7 +34,7 @@ export function SubirComprobante({ token, yaTiene }: { token: string; yaTiene: b
     setError("");
     setEstado("subiendo");
     try {
-      const archivo = await preparar(original);
+      const archivo = await prepararComprobante(original);
       if (archivo.size > MAX) throw new Error("El archivo pesa más de 5 MB. Probá con una captura de pantalla.");
       const datos = new FormData();
       datos.append("token", token);

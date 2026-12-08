@@ -11,6 +11,9 @@ const icono = (d: string) => (
   </svg>
 );
 
+const ICONO_TIENDA = icono("M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6");
+const ICONO_SALIR = icono("M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11");
+
 const LINKS = [
   { href: "/panel", nombre: "Inicio", icono: icono("M3 12l9-8 9 8M5 10v10h14V10") },
   { href: "/panel/ventas/nueva", nombre: "Nueva venta", icono: icono("M12 5v14M5 12h14"), destacado: true },
@@ -57,11 +60,19 @@ export function NavPanel({ marca, pedidos, pendientesPlanilla }: { marca: string
             </Link>
           ))}
         </nav>
-        <div className="flex flex-col gap-2 border-t border-linea p-4 text-sm">
-          <BotonSincronizar pendientes={pendientesPlanilla} />
-          <Link href="/" target="_blank" className="text-tinta-suave hover:text-tinta">Ver la tienda ↗</Link>
+        <div className="flex flex-col gap-1 border-t border-linea p-3 text-[15px]">
+          <div className="px-3 pb-2">
+            <BotonSincronizar pendientes={pendientesPlanilla} />
+          </div>
+          <Link href="/" className="flex items-center gap-3 px-3 py-2.5 hover:bg-fondo">
+            {ICONO_TIENDA}
+            Ir a la tienda
+          </Link>
           <form action={cerrarSesion}>
-            <button className="text-tinta-suave hover:text-tinta">Salir</button>
+            <button className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-[#9c0006] hover:bg-fondo">
+              {ICONO_SALIR}
+              Salir del panel
+            </button>
           </form>
         </div>
       </aside>
@@ -69,10 +80,16 @@ export function NavPanel({ marca, pedidos, pendientesPlanilla }: { marca: string
       {/* Celular: barra superior + barra inferior */}
       <header className="flex items-center justify-between border-b border-linea bg-white px-4 py-3 lg:hidden">
         <p className="font-serif text-lg font-semibold tracking-[0.06em]">{marca}</p>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-1 text-sm">
           <BotonSincronizar pendientes={pendientesPlanilla} compacto />
+          <Link href="/" aria-label="Ir a la tienda" className="flex h-10 w-10 items-center justify-center text-tinta-suave">
+            {ICONO_TIENDA}
+          </Link>
           <form action={cerrarSesion}>
-            <button className="text-tinta-suave">Salir</button>
+            <button className="flex h-10 items-center gap-1.5 px-2 text-[#9c0006]">
+              {ICONO_SALIR}
+              Salir
+            </button>
           </form>
         </div>
       </header>

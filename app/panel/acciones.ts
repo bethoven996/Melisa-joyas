@@ -163,5 +163,5 @@ export async function hacerPrincipal(productoId: string, fotoId: string): Promis
 export async function cerrarSesion() {
   const sb = await supabaseServidor();
   await sb.auth.signOut();
-  redirect("/panel/login");
+  redirect("/"); // vuelve a la tienda
 }
