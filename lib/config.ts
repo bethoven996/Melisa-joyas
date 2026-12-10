@@ -61,6 +61,13 @@ export const categorias = [
 
 export type CategoriaSlug = (typeof categorias)[number]["slug"];
 
+// Tipos FIJOS del menú desplegable. Si una categoría está acá, el menú muestra esta lista;
+// si no, muestra los tipos que haya en la columna "Tipo" del Excel.
+// Para que un producto aparezca en un tipo, en el Excel su "Tipo" tiene que decir lo mismo (ej. "Cuff").
+export const tiposFijos: Partial<Record<CategoriaSlug, string[]>> = {
+  pulseras: ["Pasantes", "Colgantes", "Argollas", "Cuff", "Aros tipo piercing", "Individuales", "Trepadores", "Balis", "Abridores"],
+};
+
 // Barra de navegación: estas secciones van primero, después las categorías.
 export const secciones = [
   { href: "/novedades", nombre: "Novedades" },

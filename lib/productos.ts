@@ -1,6 +1,6 @@
 import { cache } from "react";
 import respaldo from "@/data/productos.json";
-import { categorias, type CategoriaSlug } from "./config";
+import { categorias, tiposFijos, type CategoriaSlug } from "./config";
 import { hayBaseDeDatos, urlFoto } from "./supabase/config";
 import { supabasePublico } from "./supabase/publico";
 
@@ -86,6 +86,37 @@ export async function ofertas() {
 }
 
 export const categoriaPorSlug = (slug: string) => categorias.find((c) => c.slug === slug);
+
+// ───────────── Tipos (columna "Tipo" de la planilla) = subcategorías del menú ─────────────
+const claveTipo = (t: string) => t.trim().toLowerCase();
+export const mismoTipo = (a: string | null | undefined, b: string) => claveTipo(a ?? "") === claveTipo(b);
+
+/** Tipos distintos de una lista de productos, ordenados. Con uno solo no vale la pena subdividir. */
+export function tiposDe(productos: Producto[]) {
+  const vistos = new Map<string, string>();
+  for (const p of productos) {
+    const t = p.tipo?.trim();
+    if (t && !vistos.has(claveTipo(t))) vistos.set(claveTipo(t), t);
+  }
+  const tipos = [...vistos.values()].sort((a, b) => a.localeCompare(b, "es"));
+  return tipos.length > 1 ? tipos : [];
+}
+
+export type MenuCategoria = { slug: string; nombre: string; tipos: string[] };
+
+/** Tipos de una categoría: la lista fija de config (si tiene) o los del Excel */
+export const tiposDeCategoria = (slug: string, productos: Producto[]) =>
+  tiposFijos[slug as CategoriaSlug] ?? tiposDe(productos);
+
+/** Menú desplegable: cada categoría con sus tipos */
+export async function menuCategorias(): Promise<MenuCategoria[]> {
+  const todos = await todosLosProductos();
+  return categorias.map((c) => ({
+    slug: c.slug,
+    nombre: c.nombre,
+    tipos: tiposDeCategoria(c.slug, todos.filter((p) => p.categoria === c.slug)),
+  }));
+}
 
 export async function productosDeCategoria(slug: string) {
   return (await todosLosProductos()).filter((p) => p.categoria === slug);

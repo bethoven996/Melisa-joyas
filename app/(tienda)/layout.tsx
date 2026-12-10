@@ -4,12 +4,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PanelCarrito } from "@/components/PanelCarrito";
 import { WhatsAppFlotante } from "@/components/WhatsAppFlotante";
+import { menuCategorias } from "@/lib/productos";
 
-export default function LayoutTienda({ children }: { children: React.ReactNode }) {
+export default async function LayoutTienda({ children }: { children: React.ReactNode }) {
+  const menu = await menuCategorias();
   return (
     <CarritoProvider>
       <FavoritosProvider>
-        <Header />
+        <Header menu={menu} />
         <main>{children}</main>
         <Footer />
         <PanelCarrito />
