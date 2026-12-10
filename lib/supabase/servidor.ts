@@ -20,13 +20,20 @@ export async function supabaseServidor() {
   });
 }
 
-/** Devuelve el usuario si es admin; si no, null. */
+/** true si la cuenta tiene verificación en dos pasos y esta sesión todavía no ingresó el código */
+export async function falta2FA(sb: Awaited<ReturnType<typeof supabaseServidor>>) {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
+
+/** Devuelve el usuario si es admin (y pasó el 2FA si lo tiene activado); si no, null. */
 export async function adminActual() {
   const sb = await supabaseServidor();
   const {
     data: { user },
   } = await sb.auth.getUser();
   if (!user) return null;
+  if (await falta2FA(sb)) return null;
   const { data } = await sb.from("perfiles").select("rol, nombre").eq("user_id", user.id).maybeSingle();
   if (data?.rol !== "admin") return null;
   return { id: user.id, email: user.email ?? "", nombre: data.nombre as string | null };

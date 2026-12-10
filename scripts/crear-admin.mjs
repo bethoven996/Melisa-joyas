@@ -3,8 +3,8 @@
 import { createClient } from "@supabase/supabase-js";
 
 const [email, clave] = process.argv.slice(2);
-if (!email || !clave || clave.length < 8) {
-  console.error("Uso: npm run admin -- email@ejemplo.com contraseña   (mínimo 8 caracteres)");
+if (!email || !clave || clave.length < 12) {
+  console.error("Uso: npm run admin -- email@ejemplo.com contraseña   (mínimo 12 caracteres)");
   process.exit(1);
 }
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

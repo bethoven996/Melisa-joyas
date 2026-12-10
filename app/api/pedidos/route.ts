@@ -6,6 +6,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 // Los precios se recalculan acá con los de la base: no se confía en lo que manda el navegador.
 
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+// Códigos como "AR 001" o "PU 098": letras, números, espacio, punto y guión
+const CODIGO = /^[\p{L}\d .\-]{1,30}$/u;
+// Freno anti-spam: si entran más pedidos que esto en 10 minutos, se rechazan por un rato
+const MAX_PEDIDOS_10_MIN = 20;
 
 export async function POST(req: Request) {
   if (!hayBaseDeDatos || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -28,11 +32,21 @@ export async function POST(req: Request) {
       codigo: texto((i as Record<string, unknown>)?.codigo, 30),
       cantidad: Math.floor(Number((i as Record<string, unknown>)?.cantidad)),
     }))
-    .filter((i) => i.codigo && i.cantidad > 0 && i.cantidad <= 99);
+    .filter((i) => CODIGO.test(i.codigo) && i.cantidad > 0 && i.cantidad <= 99);
 
   if (pedidos.length === 0) return NextResponse.json({ error: "Pedido vacío" }, { status: 400 });
 
   const sb = supabaseAdmin();
+
+  const hace10min = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { count: recientes } = await sb
+    .from("pedidos")
+    .select("id", { count: "exact", head: true })
+    .gte("fecha", hace10min);
+  if ((recientes ?? 0) >= MAX_PEDIDOS_10_MIN) {
+    return NextResponse.json({ error: "Demasiados pedidos seguidos. Probá en unos minutos." }, { status: 429 });
+  }
+
   const { data: productos, error } = await sb
     .from("productos")
     .select("id, codigo, nombre, precio, precio_oferta")

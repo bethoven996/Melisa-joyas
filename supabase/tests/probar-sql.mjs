@@ -16,7 +16,11 @@ await db.exec(`
   create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+  create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid, status text);
   grant usage on schema auth to anon, authenticated, service_role;
+  grant execute on function auth.jwt() to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
   grant usage on schema public to anon, authenticated, service_role;
   create schema storage;
@@ -28,6 +32,7 @@ await db.exec(fs.readFileSync(M + "0001_esquema.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0002_fotos.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0003_ofertas.sql", "utf8"));
 await db.exec(fs.readFileSync(M + "0004_pedidos_comprobantes.sql", "utf8"));
+await db.exec(fs.readFileSync(M + "0005_seguridad.sql", "utf8"));
 await db.exec(`grant all on all tables in schema public to service_role;
   grant all on all sequences in schema public to service_role; alter role service_role bypassrls;`);
 console.log("Migraciones aplicadas");
@@ -179,6 +184,20 @@ check(vQueda && vQueda.pedido_id === null, "la venta queda (solo pierde el vínc
 const tk = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 await q(`insert into pedidos (cliente, items, total, token) values ('Bea', '[]', 100, $1)`, [tk]);
 check(!!(await err(`insert into pedidos (cliente, items, total, token) values ('Ceci', '[]', 100, $1)`, [tk])), "el link (token) es único por pedido");
+
+// ── 12. Verificación en dos pasos ──
+console.log("\n12. 2FA");
+const verPedidos = async () => (await q(`select count(*)::int c from pedidos`))[0].c;
+await como("authenticated", ADMIN);
+check(await verPedidos() > 0, "sin 2FA activada, la contraseña sola alcanza");
+await como("postgres");
+await q(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [ADMIN]);
+await como("authenticated", ADMIN);
+check(await verPedidos() === 0, "con 2FA activada, una sesión sin el código (aal1) NO ve nada");
+check(!!(await err(`select registrar_venta($1::jsonb, 'presencial')`, [JSON.stringify([{ producto_id: idPu, cantidad: 1 }])])), "con 2FA y sin el código, NO puede registrar ventas");
+await db.exec(`select set_config('request.jwt.claims', '{"aal":"aal2"}', false);`);
+check(await verPedidos() > 0, "con 2FA y el código ingresado (aal2) ve todo");
+await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`);
 
 console.log(`\n${ok} ok, ${fail} fallas`);
 process.exit(fail ? 1 : 0);

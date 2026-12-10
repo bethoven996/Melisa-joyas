@@ -12,7 +12,7 @@ export default function NuevaClave() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (clave.length < 8) return setError("Usá al menos 8 caracteres.");
+    if (clave.length < 12) return setError("Usá al menos 12 caracteres. Lo más fácil: 3 o 4 palabras que no tengan que ver entre sí.");
     if (clave !== repetir) return setError("Las contraseñas no coinciden.");
     const { error } = await supabaseNavegador().auth.updateUser({ password: clave });
     if (error) return setError(error.message);

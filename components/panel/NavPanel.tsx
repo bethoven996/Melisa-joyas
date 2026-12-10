@@ -13,6 +13,7 @@ const icono = (d: string) => (
 
 const ICONO_TIENDA = icono("M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6");
 const ICONO_SALIR = icono("M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11");
+const ICONO_SEGURIDAD = icono("M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3zM9 12l2 2 4-4");
 
 const LINKS = [
   { href: "/panel", nombre: "Inicio", icono: icono("M3 12l9-8 9 8M5 10v10h14V10") },
@@ -64,6 +65,14 @@ export function NavPanel({ marca, pedidos, pendientesPlanilla }: { marca: string
           <div className="px-3 pb-2">
             <BotonSincronizar pendientes={pendientesPlanilla} />
           </div>
+          <Link
+            href="/panel/seguridad"
+            aria-current={ruta.startsWith("/panel/seguridad") ? "page" : undefined}
+            className={`flex items-center gap-3 px-3 py-2.5 ${ruta.startsWith("/panel/seguridad") ? "bg-fondo-2 font-medium" : "hover:bg-fondo"}`}
+          >
+            {ICONO_SEGURIDAD}
+            Seguridad
+          </Link>
           <Link href="/" className="flex items-center gap-3 px-3 py-2.5 hover:bg-fondo">
             {ICONO_TIENDA}
             Ir a la tienda
@@ -82,6 +91,9 @@ export function NavPanel({ marca, pedidos, pendientesPlanilla }: { marca: string
         <p className="font-serif text-lg font-semibold tracking-[0.06em]">{marca}</p>
         <div className="flex items-center gap-1 text-sm">
           <BotonSincronizar pendientes={pendientesPlanilla} compacto />
+          <Link href="/panel/seguridad" aria-label="Seguridad" className="flex h-10 w-10 items-center justify-center text-tinta-suave">
+            {ICONO_SEGURIDAD}
+          </Link>
           <Link href="/" aria-label="Ir a la tienda" className="flex h-10 w-10 items-center justify-center text-tinta-suave">
             {ICONO_TIENDA}
           </Link>

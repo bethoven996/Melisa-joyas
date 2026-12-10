@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { tienda } from "@/lib/config";
-import { adminActual, supabaseServidor } from "@/lib/supabase/servidor";
+import { adminActual, falta2FA, supabaseServidor } from "@/lib/supabase/servidor";
 import { NavPanel } from "@/components/panel/NavPanel";
 import { cerrarSesion } from "../acciones";
 
@@ -9,8 +9,10 @@ export const metadata: Metadata = { title: { default: "Panel", template: "%s · 
 export const dynamic = "force-dynamic";
 
 export default async function LayoutPanel({ children }: { children: React.ReactNode }) {
-  const admin = await adminActual();
   const sb = await supabaseServidor();
+  // Con verificación en dos pasos activada, primero el código del celular
+  if (await falta2FA(sb)) redirect("/panel/verificar");
+  const admin = await adminActual();
 
   if (!admin) {
     const {

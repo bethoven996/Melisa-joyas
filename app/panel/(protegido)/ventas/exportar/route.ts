@@ -20,7 +20,10 @@ export async function GET(req: Request) {
   if (error) return new NextResponse(error.message, { status: 500 });
 
   const celda = (v: unknown) => {
-    const s = String(v ?? "");
+    let s = String(v ?? "");
+    // Un texto que empieza con = + - @ Excel lo ejecuta como fórmula (ej. un "cliente" malicioso desde la web):
+    // se le antepone ' para que quede como texto. Los números negativos se dejan igual.
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   // Una fila por producto vendido; separador ";" para que Excel en español lo abra en columnas

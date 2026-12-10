@@ -16,6 +16,26 @@ const TIPOS: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
+/** Revisa los primeros bytes: que el archivo sea de verdad lo que dice ser (no un .html o .exe renombrado). */
+function firmaValida(b: Uint8Array, tipo: string) {
+  const ascii = (desde: number, largo: number) => String.fromCharCode(...b.slice(desde, desde + largo));
+  switch (tipo) {
+    case "image/jpeg":
+      return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+    case "image/png":
+      return b[0] === 0x89 && ascii(1, 3) === "PNG";
+    case "image/webp":
+      return ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP";
+    case "image/heic":
+    case "image/heif":
+      return ascii(4, 4) === "ftyp";
+    case "application/pdf":
+      return ascii(0, 5) === "%PDF-";
+    default:
+      return false;
+  }
+}
+
 export async function POST(req: Request) {
   if (!hayBaseDeDatos || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ error: "La tienda todavía no está conectada" }, { status: 503 });
@@ -37,6 +57,9 @@ export async function POST(req: Request) {
   if (archivo.size > MAX) return NextResponse.json({ error: "El archivo pesa más de 5 MB" }, { status: 400 });
   const ext = TIPOS[archivo.type];
   if (!ext) return NextResponse.json({ error: "Tiene que ser una foto (JPG, PNG) o un PDF" }, { status: 400 });
+  if (!firmaValida(new Uint8Array(await archivo.slice(0, 16).arrayBuffer()), archivo.type)) {
+    return NextResponse.json({ error: "El archivo no parece una foto o un PDF válido" }, { status: 400 });
+  }
 
   const sb = supabaseAdmin();
   const { data: pedido } = await sb
